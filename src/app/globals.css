@@ -1,0 +1,145 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+@import "tailwindcss";
+
+/* -------- Root and base -------- */
+:root {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+
+  /* spline control */
+  --spline-scale: 1.2;    /* 60% of your previous 1.25 */
+  --spline-offset-x: 60px; /* nudged right */
+  --spline-offset-y: 50px;/* slight up */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Inter', Arial, Helvetica, sans-serif;
+  background-color: rgb(6, 3, 12);
+  color: var(--foreground);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* background layers */
+.image-gradient { position: absolute; top: 0; right: 0; opacity: 1; z-index: -1; }
+.layer-blur { width: 30rem; position: absolute; top: 20%; right: 0; box-shadow: 0 0 700px 15px white; rotate: -30deg; z-index: 1; }
+
+/* -------- HEADER (single source of truth) --------
+   Keep this in app/layout.tsx if you want header across pages.
+   If you DO render header in layout, REMOVE any header from pages.
+*/
+header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 2rem;
+  width: 100%;
+  z-index: 50;
+  position: relative;
+}
+.logo { font-size: 1.6rem; font-weight: 600; color: rgba(231,231,231,0.9); letter-spacing: 0.12rem; }
+nav { display: flex; gap: 1.2rem; margin-left: 2rem; }
+nav a { color: inherit; text-decoration: none; font-size: 0.95rem; transition: color .15s; }
+nav a:hover { color: #a7a7a7; }
+.btn-signing { margin-left: auto; background: #e6e6e6; color: #111; padding: 0.6rem 0.9rem; border-radius: 40px; border: none; cursor: pointer; }
+
+/* -------- Main layout (balanced) -------- */
+main { display: flex; flex-direction: column; justify-content: center; min-height: calc(90vh - 6rem); padding: 2rem 1rem; }
+
+/* container: centered and constrained */
+.content-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5rem;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  height: auto;
+}
+
+/* Left column */
+.content {
+  flex: 0 0 48%;
+  max-width: 48%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.25rem;
+  text-align: left;
+}
+
+/* Right column (Spline) */
+.spline-container {
+  flex: 0 0 48%;
+  max-width: 48%;
+  min-width: 300px;
+  height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+/* control Spline transform + size */
+.spline-container canvas,
+.spline-container > div {
+  width: 100% !important;
+  height: 100% !important;
+  transform: translate(var(--spline-offset-x), var(--spline-offset-y)) scale(var(--spline-scale));
+  transform-origin: center center;
+  transition: transform 200ms ease;
+  pointer-events: auto;
+}
+
+/* Title & stats */
+.content-subtitle { font-size: 2.6rem; font-weight: 700; color: #e6e6e6; line-height: 1.02; }
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 1.5rem; }
+.stat-number { font-size: 1.25rem; font-weight: 600; }
+
+/* form */
+.linkedin-form { width: 100%; display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.75rem; align-items: flex-start; }
+.linkedin-card { width: 100%; background: rgba(69,47,23,0.85); border-radius: 12px; padding: 0.45rem 1rem; box-shadow: 0 8px 16px rgba(0,0,0,0.08); }
+.linkedin-input { width: 100%; border: none; border-bottom: 2px solid rgba(255,255,255,0.08); background: transparent; outline: none; padding: 0.55rem 0.5rem; font-size: 1rem; }
+.linkedin-input::placeholder { color: rgba(255,255,255,0.6); }
+.linkedin-input:focus { border-color: #7c3aed; }
+
+/* button */
+@layer components {
+  .btn-primary, .linkedin-submit-btn, .btn-signing {
+    @apply bg-[#e6e6e6] text-[#111111] font-semibold py-2 px-6 rounded-full
+           shadow-sm hover:bg-[#d5d0d0] transition-all duration-200 cursor-pointer;
+  }
+}
+
+
+/* width parity */
+.linkedin-card, .linkedin-submit-btn { width: 100%; max-width: 100%; }
+
+/* -------- Responsive -------- */
+@media (max-width: 1024px) {
+  .content-wrapper { max-width: 1000px; gap: 2rem; padding: 1.5rem; }
+  .content-subtitle { font-size: 2.1rem; }
+  .spline-container { height: 50vh; }
+  :root { --spline-scale: 0.95; --spline-offset-x: 20px; --spline-offset-y: 10px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  header { flex-direction: column; align-items: center; gap: .6rem; padding: 1rem; }
+  .content-wrapper { flex-direction: column-reverse; gap: 1rem; padding: 1rem; }
+  .content { text-align: center; max-width: 100%; }
+  .content-subtitle { font-size: 1.6rem; }
+  .spline-container { width: 100%; height: 36vh; }
+  :root { --spline-scale: 0.65; --spline-offset-x: 0; --spline-offset-y: 10px; }
+  .linkedin-form { align-items: center; }
+  .stats-grid { grid-template-columns: 1fr; text-align: center; }
+}
+
+@media (max-width: 420px) {
+  .content-subtitle { font-size: 1.3rem; }
+  .spline-container { height: 28vh; }
+}
