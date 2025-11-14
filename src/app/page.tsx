@@ -2,66 +2,81 @@
 
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card } from '@/components/ui/card';
 import Link from 'next/link';
-
-
+import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import './home/home-auth.css';
 const Spline = dynamic(() => import('@splinetool/react-spline'), { ssr: false });
 
 export default function Home() {
-  const [linkedin, setLinkedin] = useState('');
   const [loading, setLoading] = useState(false);
+  const supabase = createClientComponentClient();
 
-  const handleSubmit = async () => {
+  // Start OAuth flow for Google or LinkedIn
+const startOAuth = async (provider: 'google' | 'linkedin_oidc') => {
+  try {
     setLoading(true);
-    try {
-      await fetch('/api/import-linkedin', {
-        method: 'POST',
-        body: JSON.stringify({ url: linkedin }),
-      });
-      window.location.href = '/dashboard';
-    } catch (err) {
-      console.error(err);
-      setLoading(false);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: {
+        // Redirect to dashboard after callback
+        redirectTo: `${location.origin}/dashboard`,
+      },
+    });
+    if (error) {
+      console.error('OAuth error', provider, error);
     }
-  };
+  } catch (err) {
+    console.error('startOAuth failed', err);
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
-    <div>
+    <div className="home-root">
       {/* Background layers (keep these in page or layout as you prefer) */}
       <img className="image-gradient" src="/gradient.png" alt="gradient" />
       <div className="layer-blur" />
+
       <main>
         <div className="content-wrapper">
           {/* LEFT: content column */}
           <div className="content">
             <p className="content-subtitle">
-              From LinkedIn to Offer
+              From LinkedIn
               <br />
-              Letter in 7 Days
+              To
+              <br />
+              Offer Letter 
+              <br />
+              In 30 Days
             </p>
 
-            <div className="linkedin-form">
-              <Card className="linkedin-card">
-                <Input
-                  placeholder="Paste your LinkedIn URL"
-                  value={linkedin}
-                  onChange={(e) => setLinkedin(e.target.value)}
-                  className="linkedin-input"
-                />
-              </Card>
+            {/* ---------- AUTH BUTTONS (replaces LinkedIn URL + Get Started) ---------- */}
+            <div className="auth-buttons-wrapper">
+              <button
+                onClick={() => startOAuth('linkedin_oidc')}
+                className="oauth-btn linkedin-btn"
+                disabled={loading}
+                aria-label="Sign in with LinkedIn"
+                type="button"
+              >
+                {loading ? 'Opening...' : 'Sign in with LinkedIn'}
+              </button>
 
               <button
-  onClick={handleSubmit}
-  disabled={loading}
-  className="linkedin-submit-btn"
-  type="button"
->
-  {loading ? 'Importing...' : 'Get Started →'}
-</button>
+                onClick={() => startOAuth('google')}
+                className="oauth-btn google-btn"
+                disabled={loading}
+                aria-label="Sign in with Google"
+                type="button"
+              >
+                {loading ? 'Opening...' : 'Sign in with Google'}
+              </button>
             </div>
+            {/* ----------------------------------------------------------------------- */}
 
             <div className="stats-grid" aria-hidden>
               <div className="stat-item">
@@ -76,6 +91,13 @@ export default function Home() {
                 <h3 className="stat-number">₹0</h3>
                 <p>Setup Cost</p>
               </div>
+            </div>
+
+            {/* Quick links (optional) */}
+            <div className="quick-tools" aria-label="Quick AI tools">
+              <Link href="/ai-career-tools/ai-resume" className="tool-link">Try AI Resume</Link>
+              <Link href="/ai-career-tools/auto-apply" className="tool-link">Auto-Apply Engine</Link>
+              <Link href="/ai-career-tools/mocks" className="tool-link">Mock Tests</Link>
             </div>
           </div>
 

@@ -45,6 +45,16 @@ export default function Header() {
       >
         Get Started
       </Link>
+      <Link
+        href="/auth"
+        data-aos="fade-down"
+        data-aos-duration="2500"
+        className="btn-logging"
+        aria-label="Sign-In"
+      >
+        Sign In
+      </Link>
+
     </header>
   );
 }

@@ -1,0 +1,72 @@
+/* home-auth.css - styles for the OAuth buttons area, matches site look */
+
+/* wrapper for the two buttons (vertical stack on mobile, column) */
+.auth-buttons-wrapper {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+
+/* base button look */
+.oauth-btn {
+  width: 100%;
+  padding: 0.78rem 1rem;
+  font-weight: 700;
+  border-radius: 9999px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.98rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+  box-shadow: 0 6px 18px rgba(2,6,23,0.45);
+}
+
+/* LinkedIn style (blue) */
+.linkedin-btn {
+  background: linear-gradient(180deg,#0a66c2,#084a9a);
+  color: #fff;
+}
+
+/* Google style (white) */
+.google-btn {
+  background: #ffffff;
+  color: #111111;
+}
+
+/* hover / active */
+.linkedin-btn:hover { transform: translateY(-2px); }
+.google-btn:hover { transform: translateY(-2px); }
+
+/* disabled state */
+.oauth-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* keep quick-tools in-line */
+.quick-tools { display:flex; gap:0.75rem; margin-top: 1rem; flex-wrap:wrap; }
+.tool-link {
+  background: rgba(255,255,255,0.03);
+  color: #f1f5f9;
+  padding: 0.45rem 0.75rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Responsive: horizontal on wider screens */
+@media (min-width: 900px) {
+  .auth-buttons-wrapper {
+    flex-direction: row;
+    max-width: 420px;
+    gap: 0.75rem;
+  }
+
+  .oauth-btn { min-width: 200px; }
+}
