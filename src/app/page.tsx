@@ -20,8 +20,8 @@ const startOAuth = async (provider: 'google' | 'linkedin_oidc') => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        // Redirect to dashboard after callback
-        redirectTo: `${location.origin}/dashboard`,
+        // Redirect to profile after callback
+        redirectTo: `${window.location.origin}/profile`,
       },
     });
     if (error) {
