@@ -3,22 +3,37 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 
-// create admin client (service role) - server only
-const supabaseAdmin = createClient(url, serviceRoleKey);
+if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  throw new Error('Missing Supabase env vars (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY)');
+}
+
+const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+  auth: { persistSession: false },
+});
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { user_id, full_name, email, avatar_url, linkedin_url, headline, skills } = body;
+    const {
+      user_id,
+      full_name = null,
+      email = null,
+      avatar_url = null,
+      linkedin_url = null,
+      headline = null,
+      skills = null,
+      experience = null,
+      education = null,
+    } = body;
 
     if (!user_id) {
       return NextResponse.json({ error: 'user_id is required' }, { status: 400 });
     }
 
-    // Optional: validate that the user_id corresponds to an actual auth user
+    // optional: validate user exists in auth.users
     const { data: userData, error: userError } = await supabaseAdmin
       .from('auth.users')
       .select('id')
@@ -27,22 +42,23 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (userError || !userData) {
-      // If not found, still allow upsert? Better to return unauthorized
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+      return NextResponse.json({ error: 'Auth user not found' }, { status: 404 });
     }
 
-    // Upsert the profile row (onConflict user_id)
+    // Upsert into profiles (service role bypasses RLS)
     const { data, error } = await supabaseAdmin
       .from('profiles')
       .upsert(
         {
           user_id,
-          full_name: full_name ?? null,
-          email: email ?? null,
-          avatar_url: avatar_url ?? null,
-          linkedin_url: linkedin_url ?? null,
-          headline: headline ?? null,
-          skills: skills ?? null,
+          full_name,
+          email,
+          avatar_url,
+          linkedin_url,
+          headline,
+          skills,
+          experience,
+          education,
         },
         { onConflict: 'user_id' }
       )
@@ -50,7 +66,7 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (error) {
-      console.error('Upsert error', error);
+      console.error('Upsert error:', error);
       return NextResponse.json({ error }, { status: 500 });
     }
 

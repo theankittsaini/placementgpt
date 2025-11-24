@@ -88,17 +88,17 @@ export default function AboutPage() {
             </div>
             <div className="team-member">
               <div className="avatar">RV</div>
-              <div className="name">Ravi Lambe</div>
+              <div className="name">XXXX</div>
               <div className="role">CTO • Platform</div>
             </div>
             <div className="team-member">
               <div className="avatar">SM</div>
-              <div className="name">Simran Mehta</div>
+              <div className="name">XXXXX</div>
               <div className="role">Head of Growth</div>
             </div>
             <div className="team-member">
               <div className="avatar">AK</div>
-              <div className="name">Akash Kumar</div>
+              <div className="name">XXXXX</div>
               <div className="role">Head of Partnerships</div>
             </div>
           </div>
