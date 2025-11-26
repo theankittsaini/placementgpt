@@ -1,8 +1,7 @@
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
-  /* config options here */
-  reactCompiler: true,
+const nextConfig = {
+  experimental: {
+    proxyPrefetch: "flexible", // NEW name
+  },
 };
 
 export default nextConfig;

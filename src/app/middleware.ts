@@ -1,30 +1,23 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
-import { createMiddlewareClient } from '@supabase/auth-helpers-nextjs';
+import { NextResponse, type NextRequest } from "next/server";
+import { createMiddlewareClient } from "@supabase/auth-helpers-nextjs";
+import { cookies as nextCookies } from "next/headers";
 
 export async function middleware(req: NextRequest) {
   const res = NextResponse.next();
-  const supabase = createMiddlewareClient({ req, res });
 
-  const { data: { user } } = await supabase.auth.getUser();
+  try {
+    const supabase = createMiddlewareClient({
+      req,
+      res,
+      cookies: () => nextCookies().then((c) => c)
+    });
 
-  if (user) {
-    // Fetch profile from your profiles table
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('user_id', user.id)
-      .maybeSingle();
+    const sessionResult = await supabase.auth.getSession();
+    console.log("middleware session:", sessionResult);
 
-    // If signed-in user has no profile → force redirect to /profile
-    if (!profile) {
-      return NextResponse.redirect(new URL('/profile', req.url));
-    }
+  } catch (err) {
+    console.warn("Supabase middleware error:", err);
   }
 
   return res;
 }
-
-export const config = {
-  matcher: ['/dashboard', '/'],
-};
